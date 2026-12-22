@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Apps/">
+  </Folder>
+  <Folder Name="/Libraries/">
+    <Project Path="TteLcl.CsvTools/TteLcl.CsvTools.csproj" Id="7e1bd663-f094-4559-8246-4dab21236030" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+  </Folder>
+</Solution>
