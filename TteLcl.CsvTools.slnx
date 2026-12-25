@@ -9,4 +9,7 @@
     <File Path="LICENSE" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/UnitTests/">
+    <Project Path="UnitTests.TteLcl.CsvTools/UnitTests.TteLcl.CsvTools.csproj" Id="ccbad092-fa25-487a-9f6a-5c2a19334cf9" />
+  </Folder>
 </Solution>
