@@ -1,8 +1,4 @@
-﻿/*
- * (c) 2026  ttelcl / ttelcl
- */
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -10,7 +6,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TteLcl.CsvTools.Core;
+using TteLcl.CsvTools.Core;
+
+namespace TteLcl.CsvTools.Reading;
 
 /// <summary>
 /// Combines CSV parsing logic and buffering the results

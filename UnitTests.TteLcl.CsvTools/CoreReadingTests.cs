@@ -3,7 +3,7 @@ using System.IO;
 
 using Xunit;
 
-using TteLcl.CsvTools.Core;
+using TteLcl.CsvTools.Reading;
 
 namespace UnitTests.TteLcl.CsvTools;
 
