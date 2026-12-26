@@ -50,6 +50,15 @@ public class XsvReader
   public IReadOnlyList<string> Header { get; private set; }
 
   /// <summary>
+  /// Create a new <see cref="NamedColumnSet"/> targeting this reader
+  /// </summary>
+  /// <returns></returns>
+  public NamedColumnSet CreateColumnSet()
+  {
+    return new NamedColumnSet(this);
+  }
+
+  /// <summary>
   /// Sets (or replaces) <see cref="Header"/>.
   /// </summary>
   /// <param name="headerFields"></param>
@@ -199,4 +208,5 @@ public class XsvReader
       yield return buffer;
     }
   }
+
 }

@@ -22,7 +22,8 @@ public delegate T ColumnTypeAdapter<out T>(ReadOnlySpan<char> value);
 
 /// <summary>
 /// A collection of type adapters (<see cref="ColumnTypeAdapter{T}"/>) for converting
-/// character spans to various other types.
+/// character spans to various other types. As well as some factory methods to create
+/// customized variants.
 /// </summary>
 public static class ColumnTypeAdapters
 {
@@ -83,6 +84,17 @@ public static class ColumnTypeAdapters
   }
 
   /// <summary>
+  /// Converts text to a floating point number (using formats as implied by
+  /// <see cref="CultureInfo.InvariantCulture"/>).
+  /// </summary>
+  /// <param name="value"></param>
+  /// <returns></returns>
+  public static double DoubleAdapter(ReadOnlySpan<char> value)
+  {
+    return Double.Parse(value, CultureInfo.InvariantCulture);
+  }
+
+  /// <summary>
   /// An adapter converting character spans to booleans. "false", "0" and "no" are converted to
   /// <see langword="false"/> (case insensitive). "true", "1" and "yes" are converted to
   /// <see langword="true"/> (case insensitive). Other values throw an exception.
@@ -113,7 +125,70 @@ public static class ColumnTypeAdapters
   {
     var falseSet = new HashSet<string>(falseValues, StringComparer.InvariantCultureIgnoreCase);
     var trueSet = new HashSet<string>(trueValues, StringComparer.InvariantCultureIgnoreCase);
+    if(falseSet.Count == 0 && trueSet.Count == 0)
+    {
+      falseSet.UnionWith(["false", "0", "no"]);
+      trueSet.UnionWith(["true", "1", "yes"]);
+    }
     return value => AdaptBoolean(value, falseSet, trueSet);
+  }
+
+  /// <summary>
+  /// Parses a handful of ISO style datetime formats (assuming UTC timezone and invariant culture).
+  /// For more control roll your own adapter using <see cref="DtoAdapterFactory(string[], DateTimeStyles, IFormatProvider)"/>
+  /// </summary>
+  public static ColumnTypeAdapter<DateTimeOffset> IsoTimeAdapter { get; } =
+    DtoAdapterFactory(
+      ["yyyy-MM-dd",
+      "yyyy-MM-dd'T'HH:mm",
+      "yyyy-MM-dd'T'HH:mm:ss",
+      "yyyy-MM-dd'T'HH:mm:ss.fff",
+      "yyyy-MM-dd'T'HH:mm:ss.ffffff",
+      "yyyy-MM-dd'T'HH:mm:ss.fffffff"],
+      DateTimeStyles.AssumeUniversal,
+      CultureInfo.InvariantCulture);
+
+  /// <summary>
+  /// Parses a handful of sortable style datetime formats (the same as <see cref="IsoTimeAdapter"/> but replacing the
+  /// 'T' in the middle with a space).
+  /// For more control roll your own adapter using <see cref="DtoAdapterFactory(string[], DateTimeStyles, IFormatProvider)"/>
+  /// </summary>
+  public static ColumnTypeAdapter<DateTimeOffset> SortableTimeAdapter { get; } =
+    DtoAdapterFactory(
+      ["yyyy-MM-dd",
+      "yyyy-MM-dd HH:mm",
+      "yyyy-MM-dd HH:mm:ss",
+      "yyyy-MM-dd HH:mm:ss.fff",
+      "yyyy-MM-dd HH:mm:ss.ffffff",
+      "yyyy-MM-dd HH:mm:ss.fffffff"],
+      DateTimeStyles.AssumeUniversal,
+      CultureInfo.InvariantCulture);
+
+  /// <summary>
+  /// Create a <see cref="ColumnTypeAdapter{T}"/> for <see cref="DateTimeOffset"/> using the
+  /// given settings.
+  /// </summary>
+  /// <param name="formats"></param>
+  /// <param name="styles"></param>
+  /// <param name="formatProvider"></param>
+  /// <returns></returns>
+  public static ColumnTypeAdapter<DateTimeOffset> DtoAdapterFactory(
+    string[] formats, DateTimeStyles styles, IFormatProvider formatProvider)
+  {
+    return value => DateTimeOffset.ParseExact(value, formats, formatProvider, styles);
+  }
+
+  /// <summary>
+  /// Create a <see cref="ColumnTypeAdapter{T}"/> for <see cref="DateTimeOffset"/> using the
+  /// given settings, and using <see cref="CultureInfo.InvariantCulture"/> as format provider.
+  /// </summary>
+  /// <param name="formats"></param>
+  /// <param name="styles"></param>
+  /// <returns></returns>
+  public static ColumnTypeAdapter<DateTimeOffset> DtoAdapterFactory(
+    string[] formats, DateTimeStyles styles)
+  {
+    return DtoAdapterFactory(formats, styles, CultureInfo.InvariantCulture);
   }
 
   /// <summary>
@@ -166,6 +241,4 @@ public static class ColumnTypeAdapters
     throw new InvalidOperationException(
       $"The value is not recognized as a boolean value: '{s}'");
   }
-
-
 }
