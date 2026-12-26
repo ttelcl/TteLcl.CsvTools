@@ -178,6 +178,11 @@ public class CharacterBuffer: IReadOnlyList<char>
   }
 
   /// <summary>
+  /// Get the full content of this buffer as a <see cref="ReadOnlySpan{T}"/>.
+  /// </summary>
+  public ReadOnlySpan<char> Content => _buffer.AsSpan(0, Count);
+
+  /// <summary>
   /// Ensure that there is room for at least <paramref name="capacity"/> more characters,
   /// resizing the buffer if necessary.
   /// </summary>

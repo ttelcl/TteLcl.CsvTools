@@ -95,8 +95,8 @@ public static class ColumnTypeAdapters
   }
 
   /// <summary>
-  /// An adapter converting character spans to booleans. "false", "0" and "no" are converted to
-  /// <see langword="false"/> (case insensitive). "true", "1" and "yes" are converted to
+  /// An adapter converting character spans to booleans. "false", "0", "off" and "no" are converted to
+  /// <see langword="false"/> (case insensitive). "true", "1", "on" and "yes" are converted to
   /// <see langword="true"/> (case insensitive). Other values throw an exception.
   /// </summary>
   public static ColumnTypeAdapter<bool> BoolAdapter { get; } = BooleanAdapterFactory([], []);
@@ -112,12 +112,12 @@ public static class ColumnTypeAdapters
   /// <param name="falseValues">
   /// The collection of strings to treat as <see langword="false"/> (case insensitively).
   /// Or an empty collection to have the resulting adapter default to <see langword="false"/>.
-  /// If both collections are empty, this defaults to <c>["false", "0", "no"]</c>.
+  /// If both collections are empty, this defaults to <c>["false", "0", "no", "off"]</c>.
   /// </param>
   /// <param name="trueValues">
   /// The collection of strings to treat as <see langword="true"/> (case insensitively).
   /// Or an empty collection to have the resulting adapter default to <see langword="false"/>.
-  /// If both collections are empty, this defaults to <c>["true", "1", "yes"]</c>.
+  /// If both collections are empty, this defaults to <c>["true", "1", "yes", "on"]</c>.
   /// </param>
   /// <returns></returns>
   public static ColumnTypeAdapter<bool> BooleanAdapterFactory(
@@ -127,8 +127,8 @@ public static class ColumnTypeAdapters
     var trueSet = new HashSet<string>(trueValues, StringComparer.InvariantCultureIgnoreCase);
     if(falseSet.Count == 0 && trueSet.Count == 0)
     {
-      falseSet.UnionWith(["false", "0", "no"]);
-      trueSet.UnionWith(["true", "1", "yes"]);
+      falseSet.UnionWith(["false", "0", "no", "off"]);
+      trueSet.UnionWith(["true", "1", "yes", "on"]);
     }
     return value => AdaptBoolean(value, falseSet, trueSet);
   }
@@ -139,12 +139,18 @@ public static class ColumnTypeAdapters
   /// </summary>
   public static ColumnTypeAdapter<DateTimeOffset> IsoTimeAdapter { get; } =
     DtoAdapterFactory(
-      ["yyyy-MM-dd",
+      [
+      "yyyy-MM-dd",
       "yyyy-MM-dd'T'HH:mm",
       "yyyy-MM-dd'T'HH:mm:ss",
       "yyyy-MM-dd'T'HH:mm:ss.fff",
       "yyyy-MM-dd'T'HH:mm:ss.ffffff",
-      "yyyy-MM-dd'T'HH:mm:ss.fffffff"],
+      "yyyy-MM-dd'T'HH:mm:ss.fffffff",
+      "yyyyMMdd",
+      "yyyyMMdd-HHmmss",
+      "yyyyMMdd-HHmmss-fff",
+      "yyyyMMdd-HHmmss-fffffff",
+      ],
       DateTimeStyles.AssumeUniversal,
       CultureInfo.InvariantCulture);
 
@@ -155,12 +161,18 @@ public static class ColumnTypeAdapters
   /// </summary>
   public static ColumnTypeAdapter<DateTimeOffset> SortableTimeAdapter { get; } =
     DtoAdapterFactory(
-      ["yyyy-MM-dd",
+      [
+      "yyyy-MM-dd",
       "yyyy-MM-dd HH:mm",
       "yyyy-MM-dd HH:mm:ss",
       "yyyy-MM-dd HH:mm:ss.fff",
       "yyyy-MM-dd HH:mm:ss.ffffff",
-      "yyyy-MM-dd HH:mm:ss.fffffff"],
+      "yyyy-MM-dd HH:mm:ss.fffffff",
+      "yyyyMMdd",
+      "yyyyMMdd-HHmmss",
+      "yyyyMMdd-HHmmss-fff",
+      "yyyyMMdd-HHmmss-fffffff",
+      ],
       DateTimeStyles.AssumeUniversal,
       CultureInfo.InvariantCulture);
 
