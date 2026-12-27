@@ -12,24 +12,24 @@ namespace TteLcl.CsvTools.Reading;
 /// <summary>
 /// A collection of <see cref="NamedReadCell{T}"/>s for a <see cref="XsvReader"/>
 /// </summary>
-public class NamedColumnSet
+public class NamedReadCellSet
 {
   private readonly Dictionary<Type, object> _typedSubsets;
-  private readonly Dictionary<string, INamedReadCell> _cells;
+  private readonly Dictionary<string, NamedReadCell> _cells;
 
   /// <summary>
-  /// Create a new <see cref="NamedColumnSet"/>.
+  /// Create a new <see cref="NamedReadCellSet"/>.
   /// </summary>
   /// <param name="target">
   /// The target <see cref="XsvReader"/>. If <see langword="null"/> (default) a new one will
   /// be created using default settings (accessible through <see cref="Target"/>)
   /// </param>
-  public NamedColumnSet(
+  public NamedReadCellSet(
     XsvReader? target = null)
   {
     Target = target ?? new XsvReader();
     _typedSubsets = new Dictionary<Type, object>();
-    _cells = new Dictionary<string, INamedReadCell>();
+    _cells = new Dictionary<string, NamedReadCell>();
   }
 
   /// <summary>
@@ -40,21 +40,21 @@ public class NamedColumnSet
   /// <summary>
   /// The mapping of column names to the untyped interface for each stored column.
   /// </summary>
-  public IReadOnlyDictionary<string, INamedReadCell> Cells => _cells;
+  public IReadOnlyDictionary<string, NamedReadCell> Cells => _cells;
 
   /// <summary>
   /// Bind (or rebind) all cells. Returns the cells that could not be bound (including
   /// both cells that have a default and cells that have no default).
   /// </summary>
   /// <returns></returns>
-  public IReadOnlyList<INamedReadCell> TryBindAll()
+  public IReadOnlyList<NamedReadCell> TryBindAll()
   {
     if(Target.Header.Count == 0)
     {
       throw new InvalidOperationException(
         "Cannot bind cells to columns: no header has been loaded or set.");
     }
-    var unbound = new List<INamedReadCell>();
+    var unbound = new List<NamedReadCell>();
     foreach(var cell in _cells.Values)
     {
       if(!cell.TryBind())
@@ -104,7 +104,7 @@ public class NamedColumnSet
   /// </returns>
   public NamedReadCell<T> Add<T>(string columnName, ColumnTypeAdapter<T> adapter)
   {
-    var cell = new NamedReadCell<T>(Target, adapter, columnName);
+    var cell = new NamedReadCell<T>(Target, columnName, adapter);
     Add(cell);
     return cell;
   }
@@ -131,7 +131,7 @@ public class NamedColumnSet
   /// </returns>
   public NamedReadCell<T> Add<T>(string columnName, ColumnTypeAdapter<T> adapter, T defaultValue)
   {
-    var cell = new NamedReadCell<T>(Target, adapter, columnName, defaultValue);
+    var cell = new NamedReadCell<T>(Target, columnName, adapter, defaultValue);
     Add(cell);
     return cell;
   }
@@ -165,16 +165,16 @@ public class NamedColumnSet
   {
     private readonly Dictionary<string, NamedReadCell<T>> _cells;
 
-    internal Typed(NamedColumnSet owner)
+    internal Typed(NamedReadCellSet owner)
     {
       Owner = owner;
       _cells = new Dictionary<string, NamedReadCell<T>>();
     }
 
     /// <summary>
-    /// The <see cref="NamedColumnSet"/> this subset is part of
+    /// The <see cref="NamedReadCellSet"/> this subset is part of
     /// </summary>
-    public NamedColumnSet Owner { get; }
+    public NamedReadCellSet Owner { get; }
 
     internal void Add(NamedReadCell<T> cell)
     {

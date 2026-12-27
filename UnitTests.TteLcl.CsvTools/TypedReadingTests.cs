@@ -30,7 +30,7 @@ public class TypedReadingTests
       """;
 
     var xr = new XsvReader();
-    var columns = xr.CreateColumnSet();
+    var columns = new NamedReadCellSet(xr);
     Assert.NotNull(xr);
 
     var colKey = columns.Add("key", ColumnTypeAdapters.StringAdapter);
