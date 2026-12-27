@@ -23,10 +23,25 @@ public delegate void ColumnFormatter<in T>(T value, IFieldWriter destination);
 /// </summary>
 public static class ColumnTypeFormatters
 {
+  /*
+   * Design note:
+   * Q: why expose instances typed as ColumnFormatter{T} when the method implementing it is also present?
+   * A: They are _almost_ equivalent, but the explicit instance carries more type information, allowing
+   *    to drop the type parameter from a generic method when there is a ColumnFormatter argument.
+   * So: this allows writing
+   *   var myStringCol = namedWriteCellSet.Add("name", ColumnTypeFormatters.FormatString)
+   * instead of having to write
+   *   var myStringCol = namedWriteCellSet.Add<string>("name", ColumnTypeFormatters.FormatString)
+   */
+
   /// <summary>
   /// Implements <see cref="ColumnFormatter{T}"/> for <see langword="string"/>.
   /// </summary>
-  public static void FormatString(string value, IFieldWriter destination)
+  public static ColumnFormatter<string> FormatString { get; } =
+    // Cannot use FormatterFactory(), because string does not implement IFormattable.
+    _FormatString;
+
+  private static void _FormatString(string value, IFieldWriter destination)
   {
     destination.AppendField(value);
   }
@@ -35,37 +50,25 @@ public static class ColumnTypeFormatters
   /// Implements <see cref="ColumnFormatter{T}"/> for <see langword="long"/>.
   /// Formats the integer in normal decimal format.
   /// </summary>
-  public static void FormatInt64(long value, IFieldWriter destination)
-  {
-    destination.AppendField(value.ToString());
-  }
+  public static ColumnFormatter<long> FormatInt64 { get; } = FormatterFactory<long>(null);
 
   /// <summary>
   /// Implements <see cref="ColumnFormatter{T}"/> for <see langword="int"/>.
   /// Formats the integer in normal decimal format.
   /// </summary>
-  public static void FormatInt32(int value, IFieldWriter destination)
-  {
-    destination.AppendField(value.ToString());
-  }
-
-  /// <summary>
-  /// Implements <see cref="ColumnFormatter{T}"/> for <see langword="ulong"/>.
-  /// Formats the integer in normal decimal format.
-  /// </summary>
-  public static void FormatUInt64(ulong value, IFieldWriter destination)
-  {
-    destination.AppendField(value.ToString());
-  }
+  public static ColumnFormatter<int> FormatInt32 { get; } = FormatterFactory<int>(null);
 
   /// <summary>
   /// Implements <see cref="ColumnFormatter{T}"/> for <see langword="uint"/>.
   /// Formats the integer in normal decimal format.
   /// </summary>
-  public static void FormatUInt32(uint value, IFieldWriter destination)
-  {
-    destination.AppendField(value.ToString());
-  }
+  public static ColumnFormatter<ulong> FormatUInt64 { get; } = FormatterFactory<ulong>(null);
+
+  /// <summary>
+  /// Implements <see cref="ColumnFormatter{T}"/> for <see langword="ulong"/>.
+  /// Formats the integer in normal decimal format.
+  /// </summary>
+  public static ColumnFormatter<uint> FormatUInt32 { get; } = FormatterFactory<uint>(null);
 
   /// <summary>
   /// Implements <see cref="ColumnFormatter{T}"/> for <see langword="ulong"/>.
@@ -87,7 +90,7 @@ public static class ColumnTypeFormatters
 
   /// <summary>
   /// Implements <see cref="ColumnFormatter{T}"/> for <see langword="bool"/>.
-  /// Formats <see langword="false"/> to "False" and <see langword="true"/> to "True" (i.e. 'Pascal casing').
+  /// Formats <see langword="false"/> to "False" and <see langword="true"/> to "True" (i.e. using 'Pascal casing').
   /// </summary>
   public static ColumnFormatter<bool> FormatTrueFalsePascal { get; } = BooleanFormatterFactory("False", "True");
 

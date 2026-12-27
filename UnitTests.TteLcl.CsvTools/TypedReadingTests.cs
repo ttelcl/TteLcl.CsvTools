@@ -2,10 +2,10 @@
 using System.IO;
 using System.Linq;
 
-using TteLcl.CsvTools.Reading;
-
 using Xunit;
 using Xunit.Abstractions;
+
+using TteLcl.CsvTools.Reading;
 
 namespace UnitTests.TteLcl.CsvTools;
 

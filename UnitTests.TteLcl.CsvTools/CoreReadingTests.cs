@@ -18,7 +18,7 @@ public class CoreReadingTests
       one
 
       d,e,f,g
-      "a, b",c,
+      "a, ""b",c,
       """;
     var reader = new XsvReader(',', '"');
     using var source = new StringReader(text);
@@ -61,7 +61,7 @@ public class CoreReadingTests
     Assert.NotNull(row);
     Assert.Equal(3, row.Count);
     fields = row.Export();
-    Assert.Equal(["a, b", "c", ""], fields);
+    Assert.Equal(["a, \"b", "c", ""], fields);
 
     row = reader.ReadRow(source);
     Assert.Null(row);

@@ -97,5 +97,6 @@ public class XsvWriter: IFieldWriter
   {
     sink.WriteLine(_buffer.Content);
     _buffer.Clear();
+    FieldsInRow = 0;
   }
 }
